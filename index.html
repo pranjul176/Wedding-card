@@ -56,7 +56,7 @@
 }
 @media(max-width:520px){.theme-switcher{top:12px}.intro{padding-top:56px}.music{right:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.story-controls,.story-count{display:none}.story-art{object-fit:contain!important;height:auto!important;width:100%}#storyCard{height:auto!important;min-height:0!important}
+.story-controls,.story-count{display:none}.story-art{position:static!important;inset:auto!important;object-fit:contain!important;height:auto!important;width:100%}#storyCard{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
 </style></head>
 <body><div id="app" data-theme="green"><div id="mount"></div></div><canvas id="petals"></canvas>
 <script>
@@ -66,7 +66,7 @@ const WEDDING_CONFIG = {
   mantra: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।\n' +
       'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥',
   date: { month: 'Jan', day: '25', year: '2027', iso: '2027-01-25T00:00:00+05:30', tagline: 'MARRIAGE · 25 · 01 · 2027', quote: 'A new chapter, woven with two hearts and the blessings of family' },
-  storyImages: ['images/couple.jpg'],
+  storyImages: ['images/couple.png'],
   musicTracks: ['music/Christina_Perri_Thousand_years.mp3', 'music/music-01.mp3'],
   events: [
     { day: 'THE WEDDING', kind: 'Wedding', date: 'MONDAY, 25 JANUARY 2027', time: '', venue: 'Wedding Venue', map: 'https://maps.app.goo.gl/LGXMsJaK9JHm4MHp8', overlay: '25 January 2027', schedule: [] },
@@ -102,7 +102,8 @@ function playRandomTrack(){
     audio.load();
     audio.play().then(()=>{if(request===playRequest)musicBtn.textContent='♫ MUSIC ON'}).catch(error=>{
       if(request!==playRequest)return;
-      if(error&&(error.name==='NotAllowedError'||error.name==='AbortError')){musicBtn.textContent='♫ MUSIC ON'}
+      if(error&&error.name==='NotAllowedError'){musicPlaying=false;musicBtn.textContent='♫ MUSIC OFF'}
+      else if(error&&error.name==='AbortError'){musicBtn.textContent='♫ MUSIC ON'}
       else skip();
     });
   }
@@ -116,7 +117,9 @@ function setMusic(on){
   const request=++playRequest;
   audio.play().then(()=>{if(request===playRequest)musicBtn.textContent='♫ MUSIC ON'}).catch(error=>{
     if(request!==playRequest)return;
-    if(error&&error.name!=='NotAllowedError'&&error.name!=='AbortError'){musicPlaying=true;playRandomTrack()}else musicBtn.textContent='♫ MUSIC ON';
+    if(error&&error.name!=='NotAllowedError'&&error.name!=='AbortError'){musicPlaying=true;playRandomTrack()}
+    else if(error&&error.name==='NotAllowedError'){musicPlaying=false;musicBtn.textContent='♫ MUSIC OFF'}
+    else musicBtn.textContent='♫ MUSIC ON';
   });
 }
 audio.addEventListener('ended',()=>{if(musicPlaying)playRandomTrack()});
